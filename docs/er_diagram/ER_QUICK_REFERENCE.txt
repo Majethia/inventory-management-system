@@ -1,0 +1,315 @@
+================================================================================
+ER DIAGRAM - QUICK REFERENCE
+16 Tables with Relationships
+================================================================================
+
+FASTEST METHOD: Use er_diagram_code.dbml
+1. Go to https://dbdiagram.io/d
+2. Copy/paste contents of er_diagram_code.dbml
+3. Click "Auto Arrange"
+4. Export → Export to PDF
+5. Save as ER_Diagram_Final.pdf
+Time: 5-10 minutes!
+
+================================================================================
+TABLE GROUPINGS (for better layout)
+================================================================================
+
+GROUP 1: USER MANAGEMENT (Top Left)
+┌─────────────────────────────────────────┐
+│  Users                                  │
+│   ├──1:1──→ Manufacturers               │
+│   └──1:1──→ Suppliers                   │
+└─────────────────────────────────────────┘
+
+GROUP 2: PRODUCT CATALOG (Top Right)
+┌─────────────────────────────────────────┐
+│  Categories ←──N:1── Products           │
+│                        ↓ 1:N            │
+│                   RecipePlans           │
+│                        ↓ 1:N            │
+│              RecipePlanIngredients      │
+└─────────────────────────────────────────┘
+
+GROUP 3: INGREDIENTS (Middle Left)
+┌─────────────────────────────────────────┐
+│  Ingredients                            │
+│   ├──(self)──→ IngredientComposition    │
+│   ├──(self)──→ DoNotCombine             │
+│   └──N:M─────→ SuppliersIngredients     │
+└─────────────────────────────────────────┘
+
+GROUP 4: FORMULATIONS (Middle Right)
+┌─────────────────────────────────────────┐
+│  Formulations                           │
+│        ↓ 1:N                            │
+│  FormulationMaterials                   │
+└─────────────────────────────────────────┘
+
+GROUP 5: INVENTORY (Bottom)
+┌─────────────────────────────────────────┐
+│  IngredientBatches                      │
+│         ↓ N:M                           │
+│  ProductBatchConsumption                │
+│         ↓ N:M                           │
+│  ProductBatches                         │
+└─────────────────────────────────────────┘
+
+================================================================================
+CARDINALITY GUIDE
+================================================================================
+
+Symbol Meaning:
+  1      = Exactly one
+  0..1   = Zero or one (optional)
+  1..*   = One or more
+  0..*   = Zero or more
+  N or * = Many
+
+Common Relationships:
+  Users ──1:1── Manufacturers      (One user, one manufacturer)
+  Manufacturers ──1:N── Products   (One manufacturer, many products)
+  Products ──N:1── Categories      (Many products, one category)
+  Suppliers ──N:M── Ingredients    (Many-to-many via SuppliersIngredients)
+
+================================================================================
+ALL 16 TABLES & THEIR RELATIONSHIPS
+================================================================================
+
+1. Users
+   → 1:1 to Manufacturers (user_id)
+   → 1:1 to Suppliers (user_id)
+
+2. Manufacturers
+   ← 1:1 from Users
+   → 1:N to Products (manufacturer_id)
+   → 1:N to ProductBatches (manufacturer_id)
+
+3. Suppliers
+   ← 1:1 from Users
+   → N:M to Ingredients (via SuppliersIngredients)
+   → 1:N to IngredientBatches (supplier_id)
+   → 1:N to Formulations (supplier_id)
+
+4. Categories
+   → 1:N to Products (category_id)
+
+5. Products
+   ← N:1 from Manufacturers
+   ← N:1 from Categories
+   → 1:N to RecipePlans (product_id)
+   → 1:N to ProductBatches (product_id)
+
+6. RecipePlans
+   ← N:1 from Products
+   → 1:N to RecipePlanIngredients (plan_id)
+   → 1:N to ProductBatches (plan_id - which recipe was used)
+
+7. RecipePlanIngredients
+   ← N:1 from RecipePlans
+   ← N:1 from Ingredients
+   [Composite PK: (plan_id, ingredient_id)]
+
+8. Ingredients
+   → 1:N to IngredientComposition (as parent)
+   ← N:1 from IngredientComposition (as child/material)
+   → N:M to Suppliers (via SuppliersIngredients)
+   → N:M to Self (via DoNotCombine - incompatibilities)
+   → N:M to RecipePlans (via RecipePlanIngredients)
+   → 1:N to IngredientBatches (ingredient_id)
+   ← N:1 from FormulationMaterials (as material)
+
+9. IngredientComposition
+   ← N:1 from Ingredients (parent)
+   ← N:1 from Ingredients (child)
+   [Composite PK: (parent_ingredient_id, child_ingredient_id)]
+   [SELF-REFERENCING RELATIONSHIP!]
+
+10. SuppliersIngredients
+    ← N:1 from Suppliers
+    ← N:1 from Ingredients
+    [Composite PK: (supplier_id, ingredient_id)]
+    [Many-to-many resolution table]
+
+11. DoNotCombine
+    ← N:1 from Ingredients (ingredient_a)
+    ← N:1 from Ingredients (ingredient_b)
+    [Composite PK: (ingredient_a_id, ingredient_b_id)]
+    [SELF-REFERENCING RELATIONSHIP!]
+
+12. Formulations
+    ← N:1 from Suppliers
+    ← N:1 from Ingredients
+    → 1:N to FormulationMaterials (formulation_id)
+
+13. FormulationMaterials
+    ← N:1 from Formulations
+    ← N:1 from Ingredients (as material)
+    [Composite PK: (formulation_id, material_ingredient_id)]
+
+14. IngredientBatches
+    ← N:1 from Ingredients
+    ← N:1 from Suppliers
+    → N:M to ProductBatches (via ProductBatchConsumption)
+
+15. ProductBatches
+    ← N:1 from Products
+    ← N:1 from Manufacturers
+    ← N:1 from RecipePlans (used recipe)
+    → N:M to IngredientBatches (via ProductBatchConsumption)
+
+16. ProductBatchConsumption
+    ← N:1 from ProductBatches
+    ← N:1 from IngredientBatches
+    [Composite PK can be (product_batch_id, ingredient_batch_id) or use consumption_id]
+    [TRACEABILITY TABLE - Most important for recall!]
+
+================================================================================
+SPECIAL RELATIONSHIPS TO HIGHLIGHT
+================================================================================
+
+1. SELF-REFERENCING (show as loops):
+   - Ingredients → IngredientComposition → Ingredients
+     (compound ingredients contain atomic materials)
+   
+   - Ingredients → DoNotCombine → Ingredients
+     (ingredient incompatibility pairs)
+
+2. MANY-TO-MANY RESOLUTION:
+   - Suppliers ←→ SuppliersIngredients ←→ Ingredients
+   - ProductBatches ←→ ProductBatchConsumption ←→ IngredientBatches
+
+3. HIERARCHICAL:
+   - Users → Manufacturers → Products → ProductBatches
+   - Users → Suppliers → IngredientBatches
+
+4. TRACEABILITY CHAIN (Critical!):
+   Suppliers → IngredientBatches → ProductBatchConsumption → ProductBatches → Products
+   (Full supply chain traceability)
+
+================================================================================
+CONSTRAINTS TO MARK
+================================================================================
+
+PRIMARY KEYS (underline or bold):
+  All 16 tables have PKs (some composite)
+
+FOREIGN KEYS (show as relationship lines):
+  25+ foreign key relationships
+
+UNIQUE CONSTRAINTS (mark with "U"):
+  - Users.username
+  - Ingredients.name
+  - IngredientBatches.lot_number
+  - ProductBatches.lot_number
+  - RecipePlans.(product_id, version_number)
+
+IMPORTANT CONSTRAINTS (add notes):
+  - IngredientBatches: expiration >= intake + 90 days
+  - ProductBatches: produced_units % standard_batch_size = 0
+  - IngredientComposition: No grandchildren allowed
+  - DoNotCombine: ingredient_a_id < ingredient_b_id (ordering)
+
+================================================================================
+COLOR CODING SUGGESTION
+================================================================================
+
+Users/Roles:       Light Blue    (#E3F2FD)
+Products:          Light Green   (#E8F5E9)
+Ingredients:       Light Yellow  (#FFF9C4)
+Formulations:      Light Purple  (#F3E5F5)
+Inventory:         Light Orange  (#FFE0B2)
+Traceability:      Light Red     (#FFCDD2)
+
+================================================================================
+IMPROVEMENTS TO DOCUMENT (from old to new)
+================================================================================
+
+What to write in REPORT.md Section 8:
+
+1. "Added Recipe Versioning"
+   - Old: Single recipe per product
+   - New: RecipePlans with version_number
+   - Why: Support recipe evolution and history
+
+2. "Enhanced Traceability" 
+   - Old: Direct product-ingredient link
+   - New: ProductBatchConsumption table
+   - Why: Lot-level recall capability
+
+3. "Separated User-Role Entities"
+   - Old: Single Users table with role columns
+   - New: Separate Manufacturers/Suppliers tables
+   - Why: Better normalization, no NULL values
+
+4. "Added Formulation Versioning"
+   - Old: Simple supplier-ingredient pricing
+   - New: Formulations with effective dates
+   - Why: Track price changes over time
+
+5. "Implemented One-Level Composition"
+   - Old: Unrestricted ingredient nesting
+   - New: IngredientComposition with trigger validation
+   - Why: Enforce business rule (no grandchildren)
+
+6. "Added Do-Not-Combine Table"
+   - Old: Not in preliminary design
+   - New: DoNotCombine table with constraints
+   - Why: Graduate feature - health risk management
+
+================================================================================
+QUICK CHECKLIST
+================================================================================
+
+Before exporting:
+□ All 16 tables shown as entities
+□ All relationships drawn with lines
+□ Cardinality marked on both ends (1, N, etc.)
+□ Primary keys underlined or marked
+□ Foreign keys shown as relationships
+□ Self-referencing relationships clearly labeled
+□ Table names match schema.sql exactly
+□ Professional appearance
+□ Your name/team name in title or footer
+□ Legend explaining symbols (optional)
+□ Exported as PDF: ER_Diagram_Final.pdf
+
+================================================================================
+FILE TO CREATE
+================================================================================
+
+Filename: ER_Diagram_Final.pdf
+Size: ~1 page (can be landscape orientation)
+Format: PDF or high-quality PNG
+Title: "Inventory Management System - ER Diagram"
+Subtitle: "CSC540 Database Application Project"
+Footer: "Team: [Your Names]"
+
+================================================================================
+WHERE TO INCLUDE
+================================================================================
+
+1. In your submission zip:
+   - ER_Diagram_Final.pdf (root folder)
+
+2. In REPORT.md:
+   - Appendix A: Include or reference the diagram
+   - Section 8: Add paragraph about improvements (template already there)
+
+================================================================================
+TIME ESTIMATES
+================================================================================
+
+Using er_diagram_code.dbml:     5-10 minutes  (FASTEST!)
+Using MySQL Workbench:          15-30 minutes
+Using draw.io manually:         60-120 minutes
+Using Lucidchart:              45-90 minutes
+
+================================================================================
+
+RECOMMENDATION: Start with er_diagram_code.dbml for quick generation,
+then refine in draw.io if needed!
+
+================================================================================
+
+

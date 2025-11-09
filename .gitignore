@@ -1,0 +1,57 @@
+# ============================================================================
+# Inventory Management System - Git Ignore
+# ============================================================================
+
+# Database credentials (NEVER COMMIT!)
+.env
+*.env
+!example.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# Database dumps (optional - uncomment if you don't want to commit)
+# *.sql
+# !schema.sql
+# !triggers.sql
+# !procedures.sql
+# !views.sql
+# !sample_data_provided.sql
+

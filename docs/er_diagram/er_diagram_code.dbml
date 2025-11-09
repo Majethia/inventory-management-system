@@ -1,0 +1,213 @@
+// Database ER Diagram for dbdiagram.io
+// Go to https://dbdiagram.io/d and paste this code
+// It will auto-generate the diagram!
+// Then export to PDF as ER_Diagram_Final.pdf
+
+Project InventoryManagement {
+  database_type: 'MySQL'
+  Note: 'Inventory Management for Prepared/Frozen Meals Manufacturer - CSC540 Project'
+}
+
+// ============================================================================
+// USERS & ROLES
+// ============================================================================
+
+Table Users {
+  user_id int [pk, increment]
+  username varchar(50) [unique, not null]
+  password_hash varchar(255) [not null]
+  role enum('manufacturer','supplier','viewer') [not null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'User accounts with role-based access'
+}
+
+Table Manufacturers {
+  manufacturer_id varchar(20) [pk]
+  user_id int [unique, not null, ref: - Users.user_id]
+  name varchar(100) [not null]
+  facility_address text
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Manufacturer entities who produce products'
+}
+
+Table Suppliers {
+  supplier_id int [pk, increment]
+  user_id int [unique, not null, ref: - Users.user_id]
+  name varchar(100) [not null]
+  contact_info text
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Supplier entities who provide ingredients'
+}
+
+// ============================================================================
+// PRODUCTS & CATEGORIES
+// ============================================================================
+
+Table Categories {
+  category_id int [pk, increment]
+  name varchar(50) [unique, not null]
+  description text
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Product categories: Dinners, Sides, Desserts'
+}
+
+Table Products {
+  product_id int [pk, increment]
+  manufacturer_id varchar(20) [not null, ref: > Manufacturers.manufacturer_id]
+  category_id int [not null, ref: > Categories.category_id]
+  name varchar(100) [not null]
+  standard_batch_size int [not null]
+  description text
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Finished goods produced by manufacturers'
+}
+
+// ============================================================================
+// INGREDIENTS
+// ============================================================================
+
+Table Ingredients {
+  ingredient_id int [pk, increment]
+  name varchar(100) [unique, not null]
+  type enum('atomic','compound') [not null]
+  description text
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Atomic and compound ingredients used in recipes'
+}
+
+Table IngredientComposition {
+  parent_ingredient_id int [pk, ref: > Ingredients.ingredient_id]
+  child_ingredient_id int [pk, ref: > Ingredients.ingredient_id]
+  quantity_oz decimal(10,3) [not null]
+  
+  Note: 'One-level composition: compound ingredients contain atomic materials'
+}
+
+Table SuppliersIngredients {
+  supplier_id int [pk, ref: > Suppliers.supplier_id]
+  ingredient_id int [pk, ref: > Ingredients.ingredient_id]
+  can_supply boolean [default: true]
+  since_date date
+  
+  Note: 'Which suppliers can provide which ingredients (many-to-many)'
+}
+
+Table DoNotCombine {
+  ingredient_a_id int [pk, ref: > Ingredients.ingredient_id]
+  ingredient_b_id int [pk, ref: > Ingredients.ingredient_id]
+  reason text
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Incompatible ingredient pairs for health risk management'
+}
+
+// ============================================================================
+// RECIPES
+// ============================================================================
+
+Table RecipePlans {
+  plan_id int [pk, increment]
+  product_id int [not null, ref: > Products.product_id]
+  version_number int [not null]
+  is_active boolean [default: false]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  notes text
+  
+  Note: 'Versioned recipes (BOMs) for products'
+  indexes {
+    (product_id, version_number) [unique]
+  }
+}
+
+Table RecipePlanIngredients {
+  plan_id int [pk, ref: > RecipePlans.plan_id]
+  ingredient_id int [pk, ref: > Ingredients.ingredient_id]
+  quantity_oz decimal(10,3) [not null]
+  sequence_order int
+  
+  Note: 'Ingredients and quantities for each recipe plan'
+}
+
+// ============================================================================
+// FORMULATIONS
+// ============================================================================
+
+Table Formulations {
+  formulation_id int [pk, increment]
+  supplier_id int [not null, ref: > Suppliers.supplier_id]
+  ingredient_id int [not null, ref: > Ingredients.ingredient_id]
+  pack_size_oz decimal(10,3) [not null]
+  price_per_pack decimal(10,2) [not null]
+  effective_from date [not null]
+  effective_to date
+  is_active boolean [default: true]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Supplier-specific ingredient versions with pricing'
+}
+
+Table FormulationMaterials {
+  formulation_id int [pk, ref: > Formulations.formulation_id]
+  material_ingredient_id int [pk, ref: > Ingredients.ingredient_id]
+  quantity_oz decimal(10,3) [not null]
+  
+  Note: 'Materials that make up a supplier formulation (for compounds)'
+}
+
+// ============================================================================
+// INVENTORY & BATCHES
+// ============================================================================
+
+Table IngredientBatches {
+  batch_id int [pk, increment]
+  lot_number varchar(100) [unique, not null]
+  ingredient_id int [not null, ref: > Ingredients.ingredient_id]
+  supplier_id int [not null, ref: > Suppliers.supplier_id]
+  quantity_oz decimal(12,3) [not null]
+  initial_quantity_oz decimal(12,3) [not null]
+  cost_per_oz decimal(10,4) [not null]
+  expiration_date date [not null]
+  intake_date date [not null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Ingredient inventory batches with lot-level tracking'
+}
+
+Table ProductBatches {
+  batch_id int [pk, increment]
+  lot_number varchar(100) [unique, not null]
+  product_id int [not null, ref: > Products.product_id]
+  manufacturer_id varchar(20) [not null, ref: > Manufacturers.manufacturer_id]
+  plan_id int [not null, ref: > RecipePlans.plan_id]
+  produced_units int [not null]
+  total_cost decimal(12,2) [not null]
+  unit_cost decimal(10,4) [not null]
+  expiration_date date
+  production_date date [not null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Finished product batches with cost tracking'
+}
+
+Table ProductBatchConsumption {
+  consumption_id int [pk, increment]
+  product_batch_id int [not null, ref: > ProductBatches.batch_id]
+  ingredient_batch_id int [not null, ref: > IngredientBatches.batch_id]
+  quantity_consumed_oz decimal(12,3) [not null]
+  consumed_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Traceability: which ingredient batches went into which product batches'
+}
+
+// ============================================================================
+// RELATIONSHIPS SUMMARY
+// ============================================================================
+// Note: Relationships are already defined inline in tables above using ref:
+// This section is for documentation only - all refs are in table definitions
+
