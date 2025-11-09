@@ -1,5 +1,5 @@
 -- ============================================================================
--- CSC540 Project: Stored Procedures
+-- Stored Procedures
 -- Inventory Management for Prepared/Frozen Meals Manufacturer
 -- ============================================================================
 

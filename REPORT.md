@@ -1,4 +1,4 @@
-# CSC540 Project Report: Inventory Management System
+# Database Project Report: Inventory Management System
 ## Prepared/Frozen Meals Manufacturer
 
 **Team Members:** [Add team member names]  

@@ -1,5 +1,5 @@
 ================================================================================
-CSC540 DATABASE APPLICATION PROJECT
+DATABASE APPLICATION PROJECT
 Inventory Management for Prepared/Frozen Meals Manufacturer
 ================================================================================
 

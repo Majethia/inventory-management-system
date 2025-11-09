@@ -1,5 +1,5 @@
 -- ============================================================================
--- CSC540 Project: Views
+-- Database Views
 -- Inventory Management for Prepared/Frozen Meals Manufacturer
 -- ============================================================================
 

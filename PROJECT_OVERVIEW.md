@@ -1,5 +1,5 @@
 # Project Overview - Clean & Organized
-## CSC540 Inventory Management System - Final Structure
+## Inventory Management System - Final Structure
 
 ---
 

@@ -1,5 +1,5 @@
 -- ============================================================================
--- CSC540 Project: Triggers
+-- Database Triggers
 -- Inventory Management for Prepared/Frozen Meals Manufacturer
 -- ============================================================================
 

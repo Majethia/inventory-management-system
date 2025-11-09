@@ -1,5 +1,5 @@
 -- ============================================================================
--- CSC540 Project: Inventory Management for Prepared/Frozen Meals Manufacturer
+-- Inventory Management for Prepared/Frozen Meals Manufacturer
 -- Database Schema Definition
 -- MySQL/MariaDB Implementation
 -- ============================================================================

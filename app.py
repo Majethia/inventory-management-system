@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Inventory Management System - Main Application
-CSC540 Database Application Project
+Database Application Project
 Prepared/Frozen Meals Manufacturer
 """
 
@@ -185,7 +185,7 @@ class InventoryApp:
         print("\n" + "="*60)
         print("   INVENTORY MANAGEMENT SYSTEM")
         print("   Prepared/Frozen Meals Manufacturer")
-        print("   CSC540 Database Application Project")
+        print("   Database Application Project")
         print("="*60)
     
     @staticmethod

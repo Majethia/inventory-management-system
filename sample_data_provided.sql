@@ -1,5 +1,5 @@
 -- ============================================================================
--- CSC540 Project: Sample Data (Provided by Instructor)
+-- Sample Data (Provided Dataset)
 -- Converted to match our schema design
 -- ============================================================================
 

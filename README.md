@@ -1,5 +1,5 @@
 # Inventory Management System for Prepared/Frozen Meals Manufacturer
-## CSC540 Database Application Project
+## Database Application Project
 
 ---
 

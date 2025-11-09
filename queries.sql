@@ -1,5 +1,5 @@
 -- ============================================================================
--- CSC540 Project: Required Queries
+-- Required Database Queries
 -- Inventory Management for Prepared/Frozen Meals Manufacturer
 -- ============================================================================
 
